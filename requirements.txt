@@ -1,0 +1,16 @@
+# Versions marked "tested" were run in the development sandbox (Python 3.12) with the
+# pipeline tests passing. The Flask extensions below could not be installed there, so they
+# use minimum versions. After running the app on your machine, replace this file with the
+# output of `pip freeze` so the exact tested versions are recorded.
+Flask==3.1.3            # tested
+Werkzeug==3.1.9         # tested
+Jinja2==3.1.6           # tested
+numpy==2.5.4            # tested
+pandas==3.0.6           # tested
+matplotlib==3.11.2      # tested
+scipy==1.18.1           # tested (used only by the skewness unit test)
+Flask-SQLAlchemy>=3.1   # not tested in sandbox
+Flask-Login>=0.6.3      # not tested in sandbox
+Flask-WTF>=1.2          # not tested in sandbox
+WTForms>=3.1            # not tested in sandbox
+email-validator>=2.1    # not tested in sandbox (required by the WTForms Email validator)

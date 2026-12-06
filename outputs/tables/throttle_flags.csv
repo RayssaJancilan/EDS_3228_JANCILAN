@@ -1,0 +1,11 @@
+group,flag,label,active,percent
+compute,throttle_sw_power_cap,SW power cap,279,100.0
+compute,throttle_hw_slowdown,HW slowdown,0,0.0
+compute,throttle_sw_thermal_slowdown,SW thermal slowdown,0,0.0
+compute,throttle_hw_thermal_slowdown,HW thermal slowdown,0,0.0
+compute,throttle_hw_power_brake_slowdown,HW power-brake slowdown,0,0.0
+inference,throttle_sw_power_cap,SW power cap,285,100.0
+inference,throttle_hw_slowdown,HW slowdown,0,0.0
+inference,throttle_sw_thermal_slowdown,SW thermal slowdown,0,0.0
+inference,throttle_hw_thermal_slowdown,HW thermal slowdown,0,0.0
+inference,throttle_hw_power_brake_slowdown,HW power-brake slowdown,0,0.0

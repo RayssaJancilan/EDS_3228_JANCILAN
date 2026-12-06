@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Dataset and cleaning{% endblock %}
+{% block content %}
+<h1>Dataset and analysis view</h1>
+{% if not r %}
+<p class="lead">No results yet. <a href="{{ url_for('dashboard') }}">Run the analysis from the dashboard</a>.</p>
+{% else %}
+<section class="facts">
+  <div><span class="k">Source</span><a href="{{ r.source.url }}">{{ r.source.name }}</a> by {{ r.source.provider }}, {{ r.source.license }}. {{ r.source.nature }}</div>
+  <div><span class="k">Approved filter</span>{{ r.filter.text|join("; ") }}</div>
+  <div><span class="k">Comparison groups</span>{% for g, n in r.groups.items() %}{{ group_labels[g] }} (n = {{ n }}){% if not loop.last %} vs {% endif %}{% endfor %}</div>
+</section>
+
+<h2>Row counts by stage</h2>
+<div class="table-wrap">
+<table class="data">
+  <caption>Rows entering and leaving each pipeline step</caption>
+  <thead><tr><th scope="col">Stage</th><th>Operation</th><th>Rows in</th><th>Rows out</th></tr></thead>
+  <tbody>{% for s in r.cleaning.stages %}<tr><th scope="row">{{ s.stage }}</th><td>{{ s.description }}</td><td>{{ s.rows_in }}</td><td>{{ s.rows_out }}</td></tr>{% endfor %}</tbody>
+</table>
+</div>
+
+<h2>Cleaning summary</h2>
+<div class="result">
+  <div class="table-wrap">
+  <table class="data">
+    <caption>Missing values, duplicates, conversions, invalid values and outliers</caption>
+    <tbody>
+      <tr><th scope="row">Rows with a missing analysis value</th><td>{{ r.cleaning.rows_removed_missing }}</td></tr>
+      <tr><th scope="row">Exact duplicate rows removed</th><td>{{ r.cleaning.duplicates_removed }}</td></tr>
+      <tr><th scope="row">Conflicting (run, GPU, time) keys flagged</th><td>{{ r.cleaning.conflicting_key_rows_flagged }}</td></tr>
+      <tr><th scope="row">Conversion failures (all columns)</th><td>{{ r.cleaning.standardize.total_conversion_failures }}</td></tr>
+      <tr><th scope="row">Rows excluded as invalid</th><td>{{ r.cleaning.rows_removed_invalid }}</td></tr>
+      <tr><th scope="row">Final rows analysed</th><td>{{ r.cleaning.rows_out }}</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <aside class="reading"><h3>Cleaning rules</h3><ul>{% for rule in r.cleaning.rules %}<li>{{ rule }}</li>{% endfor %}<li>{{ r.cleaning.standardize.unit_normalization }}</li></ul></aside>
+</div>
+
+<div class="table-wrap">
+<table class="data">
+  <caption>Plausibility rules and IQR outlier flags (flagged rows are kept)</caption>
+  <thead><tr><th scope="col">Variable</th><th>Validity rule</th><th>Invalid</th>{% for g in r.groups %}<th>{{ g }} IQR outliers</th>{% endfor %}</tr></thead>
+  <tbody>{% for col, meta in r.variables.items() %}<tr><th scope="row">{{ meta.label }} ({{ meta.unit }})</th><td>{{ r.cleaning.invalid_by_rule[col].rule }}</td><td>{{ r.cleaning.invalid_by_rule[col].flagged }}</td>{% for g in r.groups %}<td>{{ r.cleaning.outliers_flagged[col][g] }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table>
+</div>
+
+<h2>Cleaned-data preview</h2>
+<div class="table-wrap">
+<table class="data compact">
+  <caption>First {{ r.preview|length }} rows of the cleaned subset (run ID shortened)</caption>
+  <thead><tr>{% for c in r.preview[0].keys() %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in r.preview %}<tr>{% for v in row.values() %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table>
+</div>
+
+<h2>Downloads</h2>
+<ul class="downloads">
+  <li><a href="{{ url_for('download_cleaned') }}">Cleaned subset (CSV)</a></li>
+  {% for name in ["descriptive_statistics.csv", "correlations.csv", "per_run_summary.csv", "throttle_flags.csv", "cleaning_summary.csv", "results.json"] %}
+  <li><a href="{{ url_for('serve_output', kind='tables', filename=name) }}">{{ name }}</a></li>{% endfor %}
+</ul>
+<p class="note">Processing time {{ r.timing.total_s|fmt(1) }} s for {{ r.timing.rows_loaded }} loaded rows. {{ r.timing.scope }}</p>
+{% endif %}
+{% endblock %}

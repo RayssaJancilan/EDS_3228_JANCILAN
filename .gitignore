@@ -1,0 +1,15 @@
+# Environments and secrets
+.venv/
+venv/
+.env
+instance/
+*.db
+secret_key
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# OS/editor
+.DS_Store
+.idea/
+.vscode/

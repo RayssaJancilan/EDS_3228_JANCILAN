@@ -1,0 +1,7 @@
+run_id,workload,repeat,run_order,n,median_temp_c,max_temp_c,median_clock_mhz,median_power_w,median_util_pct,throughput,throughput_unit
+380677e8-04dc-4e0d-871b-8580321a4ed5,compute,1,8,93,77.0,81.0,510.0,65.35,100.0,18.318,TFLOPS
+e654de28-bd32-4aad-8d0a-5d56b3e08e16,compute,2,9,93,77.0,81.0,510.0,65.45,100.0,18.368,TFLOPS
+e255e2c8-d25d-4b24-a053-87db20be4890,compute,3,2,93,77.0,81.0,510.0,65.41,100.0,18.329,TFLOPS
+2f916f50-10a4-4edf-b0ca-5880ef583587,inference,1,5,94,77.0,81.0,1455.0,66.81,61.5,220.4,tokens/s
+8b149e13-a5d9-444c-8897-aa0d1096b978,inference,2,12,97,77.0,82.0,1455.0,66.77,62.0,221.9,tokens/s
+51ef782e-bdad-4906-8d02-dfa34051c6b2,inference,3,7,94,77.0,81.0,1455.0,66.83,62.0,220.6,tokens/s

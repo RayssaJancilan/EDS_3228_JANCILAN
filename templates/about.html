@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+<h1>About this app</h1>
+<section class="prose">
+  <p>This Flask app demonstrates user registration and login, database integration, protected pages and template rendering. It continues Laboratory Activity 10 and applies it to the engineering research topic {{ topic.id }}: {{ topic.concept }}.</p>
+
+  <h2>Dataset</h2>
+  <p><a href="{{ source.url }}">{{ source.name }}</a> by {{ source.provider }}, licensed {{ source.license }}. {{ source.nature }} Two Tesla T4 GPUs were recorded together: GPU 0 ran one of four workloads (idle, FP16 matrix multiplication, memory copy, LLM inference) three times each, and GPU 1 stayed idle as a control. The original files are kept unchanged in <code>data/original/</code>.</p>
+
+  <h2>Processing steps</h2>
+  <ol>
+    <li><strong>Load</strong> the telemetry and run metadata and check that the required columns exist.</li>
+    <li><strong>Standardize</strong> numbers, timestamps and flag columns, and count every conversion failure. No unit conversion is needed.</li>
+    <li><strong>Filter</strong> with the approved unique subset: {% for k, v in filter_spec.items() %}<code>{{ k }} = {{ v }}</code>{% if not loop.last %}, {% endif %}{% endfor %}. Each condition is logged with its row counts.</li>
+    <li><strong>Clean</strong> by removing rows with missing analysis values and exact duplicates, and excluding values outside plausibility bounds. Outliers are flagged, not removed.</li>
+    <li><strong>Analyze</strong> with NumPy: count, mean, median, sample standard deviation and variance (ddof = 1), skewness, IQR, range, Tukey IQR outliers, Pearson and Spearman correlation, and group comparison.</li>
+    <li><strong>Visualize</strong> four static graphs and two Matplotlib animations from the same cleaned data.</li>
+    <li><strong>Present</strong> the results in protected Flask views.</li>
+    <li><strong>Export</strong> the cleaned data, tables, graphs and animations to <code>data/</code> and <code>outputs/</code>.</li>
+  </ol>
+
+  <h2>Definitions</h2>
+  <ul>
+    <li>Variance and standard deviation are sample statistics (ddof = 1). Variance is in squared units.</li>
+    <li>Skewness is g<sub>1</sub> = m<sub>3</sub> / m<sub>2</sub><sup>3/2</sup> using population moments.</li>
+    <li>IQR outliers fall below Q1 − 1.5·IQR or above Q3 + 1.5·IQR within each workload.</li>
+    <li>A correlation is not calculated when either variable is constant.</li>
+    <li>Throttling is judged from the driver's throttle-reason flags, not from temperature.</li>
+  </ul>
+
+  <h2>Plausibility bounds</h2>
+  <ul>{% for col, (lo, hi) in valid_ranges.items() %}<li>{{ variables[col][0] }}: {{ lo|fmt(0) }} to {{ hi|fmt(0) }} {{ variables[col][1] }}</li>{% endfor %}</ul>
+
+  <h2>App features</h2>
+  <ul>
+    <li>Registration with email, password and password confirmation; passwords are stored only as hashes.</li>
+    <li>Sign in, and a POST-only sign out with a confirmation page; research pages, graphs, animations and downloads need a signed-in session.</li>
+    <li>A dashboard with a Run analysis button that regenerates all results from the dataset.</li>
+    <li>A dataset view with row counts, cleaning rules and a cleaned-data preview.</li>
+  </ul>
+
+  <h2>Built with</h2>
+  <p>Flask, Jinja2, Flask-WTF, Flask-SQLAlchemy (SQLite), Flask-Login, NumPy, Pandas and Matplotlib.</p>
+
+  <h2>Limitations</h2>
+  <ul>
+    <li>One Kaggle T4 host on one date, with three repeats per workload and about one sample every 1.2 s.</li>
+    <li>Throughput is one value per run, so run-level comparisons rest on three values per workload.</li>
+    <li>Associations do not establish causation, and results do not apply to other GPUs, servers or cooling.</li>
+  </ul>
+
+</section>
+{% endblock %}

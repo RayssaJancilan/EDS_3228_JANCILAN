@@ -1,0 +1,10 @@
+stage,description,rows_in,rows_out
+1 Load,"Read telemetry_runs.csv (both GPUs, all phases)",2980,2980
+2 Standardize,Type conversion; 0 failures recorded,2980,2980
+3 Filter,gpu_role == 'target',2980,1490
+3 Filter,phase == 'load',1490,1203
+3 Filter,"workload_type in ['compute', 'inference']",1203,618
+3 Filter,elapsed_s >= 10,618,564
+4 Clean,Missing values (listwise removal),564,564
+4 Clean,Exact duplicate rows removed,564,564
+4 Clean,Invalid values excluded (plausibility bounds),564,564

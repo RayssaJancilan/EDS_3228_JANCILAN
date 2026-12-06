@@ -1,0 +1,1043 @@
+{
+  "generated_at": "2026-12-06T13:56:00+00:00",
+  "topic": {
+    "id": "AIP-02",
+    "pillar": "Pillar 8: AI Model Performance Metrics",
+    "concept": "GPU Thermal Throttling",
+    "title": "Automated Telemetry Analytics and Statistical Throttling Assessment in Tesla T4 GPU Data Using Python Pipelines",
+    "question": "Do GPU temperature, SM clock speed, utilization, power draw and throughput differ between compute-bound and LLM-inference workloads on Tesla T4 GPUs, and do the recorded throttle flags indicate thermal throttling or power-cap throttling?"
+  },
+  "source": {
+    "name": "T4 GPU Telemetry Baseline (Kaggle)",
+    "url": "https://www.kaggle.com/datasets/stanislavkublitskiy/t4-gpu-telemetry-baseline-kaggle",
+    "provider": "Kaggle user stanislavkublitskiy",
+    "license": "CC BY 4.0",
+    "nature": "Measured nvidia-smi telemetry (about 0.8 Hz) from a Kaggle 2x Tesla T4 notebook, collected 2026-10-17. Not synthetic."
+  },
+  "filter": {
+    "gpu_role": "target",
+    "phase": "load",
+    "workload_type": [
+      "compute",
+      "inference"
+    ],
+    "min_elapsed_s": 10.0,
+    "text": [
+      "gpu_role == 'target'",
+      "phase == 'load'",
+      "workload_type in ['compute', 'inference']",
+      "elapsed_s >= 10"
+    ]
+  },
+  "n_observations": 564,
+  "groups": {
+    "compute": 279,
+    "inference": 285
+  },
+  "n_runs": 6,
+  "cleaning": {
+    "rows_in": 564,
+    "missing_by_column": {
+      "temperature_c": 0,
+      "clock_sm_mhz": 0,
+      "utilization_gpu_pct": 0,
+      "power_w": 0,
+      "elapsed_s": 0,
+      "run_id": 0
+    },
+    "rows_removed_missing": 0,
+    "duplicates_removed": 0,
+    "conflicting_key_rows_flagged": 0,
+    "invalid_by_rule": {
+      "temperature_c": {
+        "rule": "0 <= value <= 125",
+        "flagged": 0
+      },
+      "clock_sm_mhz": {
+        "rule": "1 <= value <= 3000",
+        "flagged": 0
+      },
+      "utilization_gpu_pct": {
+        "rule": "0 <= value <= 100",
+        "flagged": 0
+      },
+      "power_w": {
+        "rule": "0 <= value <= 300",
+        "flagged": 0
+      }
+    },
+    "rows_removed_invalid": 0,
+    "outliers_flagged": {
+      "temperature_c": {
+        "compute": 0,
+        "inference": 2
+      },
+      "clock_sm_mhz": {
+        "compute": 0,
+        "inference": 11
+      },
+      "utilization_gpu_pct": {
+        "compute": 0,
+        "inference": 19
+      },
+      "power_w": {
+        "compute": 1,
+        "inference": 17
+      }
+    },
+    "rows_out": 564,
+    "rules": [
+      "Missing analysis values: rows removed (no imputation, to avoid fabricated observations).",
+      "Duplicates: only exact duplicate rows removed; conflicting keys are flagged.",
+      "Invalid values: flagged by plausibility bounds and excluded from the analysis.",
+      "Outliers: IQR rule (k = 1.5) per group; flagged, not excluded."
+    ],
+    "stages": [
+      {
+        "stage": "1 Load",
+        "description": "Read telemetry_runs.csv (both GPUs, all phases)",
+        "rows_in": 2980,
+        "rows_out": 2980
+      },
+      {
+        "stage": "2 Standardize",
+        "description": "Type conversion; 0 failures recorded",
+        "rows_in": 2980,
+        "rows_out": 2980
+      },
+      {
+        "stage": "3 Filter",
+        "description": "gpu_role == 'target'",
+        "rows_in": 2980,
+        "rows_out": 1490
+      },
+      {
+        "stage": "3 Filter",
+        "description": "phase == 'load'",
+        "rows_in": 1490,
+        "rows_out": 1203
+      },
+      {
+        "stage": "3 Filter",
+        "description": "workload_type in ['compute', 'inference']",
+        "rows_in": 1203,
+        "rows_out": 618
+      },
+      {
+        "stage": "3 Filter",
+        "description": "elapsed_s >= 10",
+        "rows_in": 618,
+        "rows_out": 564
+      },
+      {
+        "stage": "4 Clean",
+        "description": "Missing values (listwise removal)",
+        "rows_in": 564,
+        "rows_out": 564
+      },
+      {
+        "stage": "4 Clean",
+        "description": "Exact duplicate rows removed",
+        "rows_in": 564,
+        "rows_out": 564
+      },
+      {
+        "stage": "4 Clean",
+        "description": "Invalid values excluded (plausibility bounds)",
+        "rows_in": 564,
+        "rows_out": 564
+      }
+    ],
+    "standardize": {
+      "numeric_failures": {
+        "repeat": 0,
+        "gpu_index": 0,
+        "elapsed_s": 0,
+        "temperature_c": 0,
+        "power_w": 0,
+        "power_limit_w": 0,
+        "utilization_gpu_pct": 0,
+        "utilization_memory_pct": 0,
+        "clock_graphics_mhz": 0,
+        "clock_sm_mhz": 0,
+        "clock_memory_mhz": 0,
+        "throttle_mask": 0
+      },
+      "timestamp_failures": 0,
+      "flag_failures": {
+        "throttle_sw_power_cap": 0,
+        "throttle_hw_slowdown": 0,
+        "throttle_sw_thermal_slowdown": 0,
+        "throttle_hw_thermal_slowdown": 0,
+        "throttle_hw_power_brake_slowdown": 0
+      },
+      "unit_normalization": "None required: temperature in \u00b0C, clocks in MHz, power in W, utilization in % (already documented units).",
+      "total_conversion_failures": 0
+    }
+  },
+  "descriptive": {
+    "compute": {
+      "temperature_c": {
+        "count": 279,
+        "mean": 77.59139784946237,
+        "median": 77.0,
+        "mean_minus_median": 0.5913978494623677,
+        "std": 1.8225400833822356,
+        "variance": 3.3216523555349267,
+        "min": 75.0,
+        "max": 81.0,
+        "range": 6.0,
+        "q1": 76.0,
+        "q3": 79.0,
+        "iqr": 3.0,
+        "skewness": 0.4493981077702947,
+        "outliers_iqr": 0,
+        "constant": false
+      },
+      "clock_sm_mhz": {
+        "count": 279,
+        "mean": 506.4516129032258,
+        "median": 510.0,
+        "mean_minus_median": -3.5483870967742064,
+        "std": 16.500174053386928,
+        "variance": 272.2557437920632,
+        "min": 465.0,
+        "max": 540.0,
+        "range": 75.0,
+        "q1": 495.0,
+        "q3": 525.0,
+        "iqr": 30.0,
+        "skewness": -0.5132586897272552,
+        "outliers_iqr": 0,
+        "constant": false
+      },
+      "utilization_gpu_pct": {
+        "count": 279,
+        "mean": 100.0,
+        "median": 100.0,
+        "mean_minus_median": 0.0,
+        "std": 0.0,
+        "variance": 0.0,
+        "min": 100.0,
+        "max": 100.0,
+        "range": 0.0,
+        "q1": 100.0,
+        "q3": 100.0,
+        "iqr": 0.0,
+        "skewness": null,
+        "outliers_iqr": 0,
+        "constant": true
+      },
+      "power_w": {
+        "count": 279,
+        "mean": 65.46111111111111,
+        "median": 65.35,
+        "mean_minus_median": 0.11111111111111427,
+        "std": 0.5952538771460415,
+        "variance": 0.3543271782573946,
+        "min": 64.08,
+        "max": 67.11,
+        "range": 3.030000000000001,
+        "q1": 65.00999999999999,
+        "q3": 65.84,
+        "iqr": 0.8300000000000125,
+        "skewness": 0.5553142209610715,
+        "outliers_iqr": 1,
+        "constant": false
+      }
+    },
+    "inference": {
+      "temperature_c": {
+        "count": 285,
+        "mean": 77.56491228070175,
+        "median": 77.0,
+        "mean_minus_median": 0.5649122807017477,
+        "std": 1.8595481834315515,
+        "variance": 3.4579194465035834,
+        "min": 75.0,
+        "max": 82.0,
+        "range": 7.0,
+        "q1": 76.0,
+        "q3": 78.0,
+        "iqr": 2.0,
+        "skewness": 0.5295263475076257,
+        "outliers_iqr": 2,
+        "constant": false
+      },
+      "clock_sm_mhz": {
+        "count": 285,
+        "mean": 1434.842105263158,
+        "median": 1455.0,
+        "mean_minus_median": -20.15789473684208,
+        "std": 128.7161400127335,
+        "variance": 16567.844699777612,
+        "min": 525.0,
+        "max": 1575.0,
+        "range": 1050.0,
+        "q1": 1425.0,
+        "q3": 1485.0,
+        "iqr": 60.0,
+        "skewness": -5.202902757816124,
+        "outliers_iqr": 11,
+        "constant": false
+      },
+      "utilization_gpu_pct": {
+        "count": 285,
+        "mean": 62.333333333333336,
+        "median": 62.0,
+        "mean_minus_median": 0.3333333333333357,
+        "std": 4.1228209495634935,
+        "variance": 16.997652582159624,
+        "min": 52.0,
+        "max": 77.0,
+        "range": 25.0,
+        "q1": 60.0,
+        "q3": 64.0,
+        "iqr": 4.0,
+        "skewness": 1.414441497934872,
+        "outliers_iqr": 19,
+        "constant": false
+      },
+      "power_w": {
+        "count": 285,
+        "mean": 67.02778947368421,
+        "median": 66.79,
+        "mean_minus_median": 0.23778947368420233,
+        "std": 3.797037349247298,
+        "variance": 14.41749263157895,
+        "min": 50.9,
+        "max": 91.19,
+        "range": 40.29,
+        "q1": 65.8,
+        "q3": 68.19,
+        "iqr": 2.3900000000000006,
+        "skewness": 1.2222354677774951,
+        "outliers_iqr": 17,
+        "constant": false
+      }
+    }
+  },
+  "correlations": {
+    "compute": [
+      {
+        "x": "temperature_c",
+        "y": "clock_sm_mhz",
+        "n": 279,
+        "pearson": -0.9078282191163343,
+        "spearman": -0.8950016941011276,
+        "note": ""
+      },
+      {
+        "x": "temperature_c",
+        "y": "power_w",
+        "n": 279,
+        "pearson": -0.4304890309754306,
+        "spearman": -0.42674024367476954,
+        "note": ""
+      },
+      {
+        "x": "temperature_c",
+        "y": "utilization_gpu_pct",
+        "n": 279,
+        "pearson": null,
+        "spearman": null,
+        "note": "A variable is constant in this group, so correlation is undefined."
+      },
+      {
+        "x": "clock_sm_mhz",
+        "y": "power_w",
+        "n": 279,
+        "pearson": 0.42071691205299766,
+        "spearman": 0.43328798046071854,
+        "note": ""
+      },
+      {
+        "x": "clock_sm_mhz",
+        "y": "utilization_gpu_pct",
+        "n": 279,
+        "pearson": null,
+        "spearman": null,
+        "note": "A variable is constant in this group, so correlation is undefined."
+      }
+    ],
+    "inference": [
+      {
+        "x": "temperature_c",
+        "y": "clock_sm_mhz",
+        "n": 285,
+        "pearson": -0.06545760833269139,
+        "spearman": -0.4670601267862989,
+        "note": ""
+      },
+      {
+        "x": "temperature_c",
+        "y": "power_w",
+        "n": 285,
+        "pearson": -0.06661187043718579,
+        "spearman": -0.16098783741252776,
+        "note": ""
+      },
+      {
+        "x": "temperature_c",
+        "y": "utilization_gpu_pct",
+        "n": 285,
+        "pearson": -0.09354050393719572,
+        "spearman": -0.04928100887020184,
+        "note": ""
+      },
+      {
+        "x": "clock_sm_mhz",
+        "y": "power_w",
+        "n": 285,
+        "pearson": -0.2557121598217634,
+        "spearman": 0.06300220331695466,
+        "note": ""
+      },
+      {
+        "x": "clock_sm_mhz",
+        "y": "utilization_gpu_pct",
+        "n": 285,
+        "pearson": -0.29931398243781887,
+        "spearman": -0.4620697810895365,
+        "note": ""
+      }
+    ]
+  },
+  "corr_matrix": {
+    "compute": {
+      "variables": [
+        "temperature_c",
+        "clock_sm_mhz",
+        "utilization_gpu_pct",
+        "power_w"
+      ],
+      "matrix": [
+        [
+          1.0,
+          -0.9078282191163343,
+          null,
+          -0.4304890309754306
+        ],
+        [
+          -0.9078282191163343,
+          1.0,
+          null,
+          0.42071691205299766
+        ],
+        [
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          -0.43048903097543056,
+          0.4207169120529976,
+          null,
+          1.0
+        ]
+      ]
+    },
+    "inference": {
+      "variables": [
+        "temperature_c",
+        "clock_sm_mhz",
+        "utilization_gpu_pct",
+        "power_w"
+      ],
+      "matrix": [
+        [
+          1.0,
+          -0.06545760833269139,
+          -0.09354050393719572,
+          -0.06661187043718579
+        ],
+        [
+          -0.06545760833269137,
+          1.0,
+          -0.29931398243781887,
+          -0.2557121598217634
+        ],
+        [
+          -0.09354050393719573,
+          -0.2993139824378188,
+          1.0,
+          -0.26144658470422966
+        ],
+        [
+          -0.06661187043718579,
+          -0.2557121598217634,
+          -0.26144658470422966,
+          1.0
+        ]
+      ]
+    }
+  },
+  "throttle": {
+    "compute": {
+      "n": 279,
+      "flags": {
+        "throttle_sw_power_cap": {
+          "label": "SW power cap",
+          "active": 279,
+          "percent": 100.0
+        },
+        "throttle_hw_slowdown": {
+          "label": "HW slowdown",
+          "active": 0,
+          "percent": 0.0
+        },
+        "throttle_sw_thermal_slowdown": {
+          "label": "SW thermal slowdown",
+          "active": 0,
+          "percent": 0.0
+        },
+        "throttle_hw_thermal_slowdown": {
+          "label": "HW thermal slowdown",
+          "active": 0,
+          "percent": 0.0
+        },
+        "throttle_hw_power_brake_slowdown": {
+          "label": "HW power-brake slowdown",
+          "active": 0,
+          "percent": 0.0
+        }
+      },
+      "thermal_any_active": 0,
+      "reason_masks": {
+        "0x0000000000000004": 279
+      }
+    },
+    "inference": {
+      "n": 285,
+      "flags": {
+        "throttle_sw_power_cap": {
+          "label": "SW power cap",
+          "active": 285,
+          "percent": 100.0
+        },
+        "throttle_hw_slowdown": {
+          "label": "HW slowdown",
+          "active": 0,
+          "percent": 0.0
+        },
+        "throttle_sw_thermal_slowdown": {
+          "label": "SW thermal slowdown",
+          "active": 0,
+          "percent": 0.0
+        },
+        "throttle_hw_thermal_slowdown": {
+          "label": "HW thermal slowdown",
+          "active": 0,
+          "percent": 0.0
+        },
+        "throttle_hw_power_brake_slowdown": {
+          "label": "HW power-brake slowdown",
+          "active": 0,
+          "percent": 0.0
+        }
+      },
+      "thermal_any_active": 0,
+      "reason_masks": {
+        "0x0000000000000004": 285
+      }
+    }
+  },
+  "runs": [
+    {
+      "run_id": "380677e8-04dc-4e0d-871b-8580321a4ed5",
+      "workload": "compute",
+      "repeat": 1,
+      "run_order": 8,
+      "n": 93,
+      "median_temp_c": 77.0,
+      "max_temp_c": 81.0,
+      "median_clock_mhz": 510.0,
+      "median_power_w": 65.35,
+      "median_util_pct": 100.0,
+      "throughput": 18.318,
+      "throughput_unit": "TFLOPS"
+    },
+    {
+      "run_id": "e654de28-bd32-4aad-8d0a-5d56b3e08e16",
+      "workload": "compute",
+      "repeat": 2,
+      "run_order": 9,
+      "n": 93,
+      "median_temp_c": 77.0,
+      "max_temp_c": 81.0,
+      "median_clock_mhz": 510.0,
+      "median_power_w": 65.45,
+      "median_util_pct": 100.0,
+      "throughput": 18.368,
+      "throughput_unit": "TFLOPS"
+    },
+    {
+      "run_id": "e255e2c8-d25d-4b24-a053-87db20be4890",
+      "workload": "compute",
+      "repeat": 3,
+      "run_order": 2,
+      "n": 93,
+      "median_temp_c": 77.0,
+      "max_temp_c": 81.0,
+      "median_clock_mhz": 510.0,
+      "median_power_w": 65.41,
+      "median_util_pct": 100.0,
+      "throughput": 18.329,
+      "throughput_unit": "TFLOPS"
+    },
+    {
+      "run_id": "2f916f50-10a4-4edf-b0ca-5880ef583587",
+      "workload": "inference",
+      "repeat": 1,
+      "run_order": 5,
+      "n": 94,
+      "median_temp_c": 77.0,
+      "max_temp_c": 81.0,
+      "median_clock_mhz": 1455.0,
+      "median_power_w": 66.81,
+      "median_util_pct": 61.5,
+      "throughput": 220.4,
+      "throughput_unit": "tokens/s"
+    },
+    {
+      "run_id": "8b149e13-a5d9-444c-8897-aa0d1096b978",
+      "workload": "inference",
+      "repeat": 2,
+      "run_order": 12,
+      "n": 97,
+      "median_temp_c": 77.0,
+      "max_temp_c": 82.0,
+      "median_clock_mhz": 1455.0,
+      "median_power_w": 66.77,
+      "median_util_pct": 62.0,
+      "throughput": 221.9,
+      "throughput_unit": "tokens/s"
+    },
+    {
+      "run_id": "51ef782e-bdad-4906-8d02-dfa34051c6b2",
+      "workload": "inference",
+      "repeat": 3,
+      "run_order": 7,
+      "n": 94,
+      "median_temp_c": 77.0,
+      "max_temp_c": 81.0,
+      "median_clock_mhz": 1455.0,
+      "median_power_w": 66.83,
+      "median_util_pct": 62.0,
+      "throughput": 220.6,
+      "throughput_unit": "tokens/s"
+    }
+  ],
+  "throughput": {
+    "compute": {
+      "runs": 3,
+      "unit": "TFLOPS",
+      "mean": 18.338333333333335,
+      "min": 18.318,
+      "max": 18.368,
+      "spread_percent": 0.27265291284193666
+    },
+    "inference": {
+      "runs": 3,
+      "unit": "tokens/s",
+      "mean": 220.96666666666667,
+      "min": 220.4,
+      "max": 221.9,
+      "spread_percent": 0.6788354201236989
+    }
+  },
+  "interpretation": {
+    "descriptive": {
+      "compute": "Compute (FP16 matmul): typical temperature 77.0 \u00b0C (median) with s = 1.82 \u00b0C; typical SM clock 510 MHz with s = 16.5 MHz. Mean minus median is +0.59 \u00b0C for temperature and -3.5 MHz for clock, so a few extreme clock readings pull the mean away from the median.",
+      "inference": "Inference (Qwen2.5-1.5B): typical temperature 77.0 \u00b0C (median) with s = 1.86 \u00b0C; typical SM clock 1455 MHz with s = 128.7 MHz. Mean minus median is +0.56 \u00b0C for temperature and -20.2 MHz for clock, so a few extreme clock readings pull the mean away from the median."
+    },
+    "correlation": {
+      "compute": "Compute (FP16 matmul): temperature and SM clock show a strong negative association (Pearson r = -0.91, Spearman rho = -0.90, n = 279). The power-cap flag was active in 100.0% of samples, so clock changes cannot be attributed to temperature from this association alone.",
+      "inference": "Inference (Qwen2.5-1.5B): temperature and SM clock show a weak negative association (Pearson r = -0.07, Spearman rho = -0.47, n = 285). The power-cap flag was active in 100.0% of samples, so clock changes cannot be attributed to temperature from this association alone."
+    },
+    "throttle": "Across 564 analysed samples the HW slowdown or thermal-slowdown flags were active in 0 samples, while the software power-cap flag was active in 564 samples (100.0%). No thermal throttling is recorded in this subset, so any clock reduction is attributed to power capping, and temperature alone cannot be read as throttling.",
+    "throughput": "Compute (FP16 matmul): 18.34 TFLOPS mean over 3 runs (range 18.32 to 18.37, spread 0.27%); Inference (Qwen2.5-1.5B): 220.97 tokens/s mean over 3 runs (range 220.40 to 221.90, spread 0.68%). Units differ between workloads, so throughput is compared within a workload (n = 3 runs) rather than between workloads.",
+    "outliers": "50 group-wise IQR outlier flags in total across the four variables. Flagged readings are kept; they may reflect operating transients or measurement resolution rather than faults.",
+    "constant": "Constant variables, so skewness and correlation are undefined: GPU utilization in Compute (FP16 matmul) (always 100 %)."
+  },
+  "variables": {
+    "temperature_c": {
+      "label": "GPU temperature",
+      "unit": "\u00b0C"
+    },
+    "clock_sm_mhz": {
+      "label": "SM clock",
+      "unit": "MHz"
+    },
+    "utilization_gpu_pct": {
+      "label": "GPU utilization",
+      "unit": "%"
+    },
+    "power_w": {
+      "label": "Power draw",
+      "unit": "W"
+    }
+  },
+  "figures": [
+    {
+      "file": "fig1_temperature_vs_clock_scatter.png",
+      "type": "Scatter plot",
+      "question": "Does a higher GPU temperature coincide with a lower SM clock within each workload?",
+      "reading": "Compute (FP16 matmul): temperature and SM clock show a strong negative association (Pearson r = -0.91, Spearman rho = -0.90, n = 279). The power-cap flag was active in 100.0% of samples, so clock changes cannot be attributed to temperature from this association alone. Inference (Qwen2.5-1.5B): temperature and SM clock show a weak negative association (Pearson r = -0.07, Spearman rho = -0.47, n = 285). The power-cap flag was active in 100.0% of samples, so clock changes cannot be attributed to temperature from this association alone."
+    },
+    {
+      "file": "fig2_group_boxplots.png",
+      "type": "Boxplot",
+      "question": "How do temperature, SM clock and power differ between the two workloads?",
+      "reading": "Compute (FP16 matmul): typical temperature 77.0 \u00b0C (median) with s = 1.82 \u00b0C; typical SM clock 510 MHz with s = 16.5 MHz. Mean minus median is +0.59 \u00b0C for temperature and -3.5 MHz for clock, so a few extreme clock readings pull the mean away from the median. Inference (Qwen2.5-1.5B): typical temperature 77.0 \u00b0C (median) with s = 1.86 \u00b0C; typical SM clock 1455 MHz with s = 128.7 MHz. Mean minus median is +0.56 \u00b0C for temperature and -20.2 MHz for clock, so a few extreme clock readings pull the mean away from the median."
+    },
+    {
+      "file": "fig3_run_time_series.png",
+      "type": "Line plot",
+      "question": "How do temperature, clock and power change over time in each run?",
+      "reading": "Across 564 analysed samples the HW slowdown or thermal-slowdown flags were active in 0 samples, while the software power-cap flag was active in 564 samples (100.0%). No thermal throttling is recorded in this subset, so any clock reduction is attributed to power capping, and temperature alone cannot be read as throttling. Dotted, dashed and solid lines are the three repeats of each workload."
+    },
+    {
+      "file": "fig4_correlation_heatmap.png",
+      "type": "Heatmap",
+      "question": "How strongly are the four measured variables associated within each workload?",
+      "reading": "Constant variables, so skewness and correlation are undefined: GPU utilization in Compute (FP16 matmul) (always 100 %). Cells show Pearson r within each workload; a blank n/a cell means the coefficient is undefined."
+    }
+  ],
+  "animations": [
+    {
+      "file": "anim1_time_series_reveal.html",
+      "frames": 55,
+      "title": "Mean temperature and SM clock revealed over time",
+      "explanation": "Frame variable: elapsed time since workload start, in seconds (every 2 s). Each line is the mean of the runs in a workload after linear interpolation to a common time grid. Axes stay fixed."
+    },
+    {
+      "file": "anim2_cumulative_scatter.html",
+      "frames": 37,
+      "title": "Temperature-versus-clock samples accumulating over time",
+      "explanation": "Frame variable: elapsed time since workload start, in seconds (every 3 s). Each frame shows all samples recorded up to that time (cumulative). Axes stay fixed."
+    }
+  ],
+  "preview": [
+    {
+      "run_id": "380677e8",
+      "workload_type": "compute",
+      "repeat": 1,
+      "elapsed_s": 10.837,
+      "temperature_c": 77,
+      "clock_sm_mhz": 510,
+      "utilization_gpu_pct": 100,
+      "power_w": 66.52,
+      "throttle_reasons": "0x0000000000000004",
+      "is_throttled": true
+    },
+    {
+      "run_id": "380677e8",
+      "workload_type": "compute",
+      "repeat": 1,
+      "elapsed_s": 12.027,
+      "temperature_c": 78,
+      "clock_sm_mhz": 495,
+      "utilization_gpu_pct": 100,
+      "power_w": 65.25,
+      "throttle_reasons": "0x0000000000000004",
+      "is_throttled": true
+    },
+    {
+      "run_id": "380677e8",
+      "workload_type": "compute",
+      "repeat": 1,
+      "elapsed_s": 13.219,
+      "temperature_c": 78,
+      "clock_sm_mhz": 495,
+      "utilization_gpu_pct": 100,
+      "power_w": 64.96,
+      "throttle_reasons": "0x0000000000000004",
+      "is_throttled": true
+    },
+    {
+      "run_id": "380677e8",
+      "workload_type": "compute",
+      "repeat": 1,
+      "elapsed_s": 14.377,
+      "temperature_c": 78,
+      "clock_sm_mhz": 510,
+      "utilization_gpu_pct": 100,
+      "power_w": 65.06,
+      "throttle_reasons": "0x0000000000000004",
+      "is_throttled": true
+    },
+    {
+      "run_id": "380677e8",
+      "workload_type": "compute",
+      "repeat": 1,
+      "elapsed_s": 15.54,
+      "temperature_c": 79,
+      "clock_sm_mhz": 495,
+      "utilization_gpu_pct": 100,
+      "power_w": 64.67,
+      "throttle_reasons": "0x0000000000000004",
+      "is_throttled": true
+    },
+    {
+      "run_id": "380677e8",
+      "workload_type": "compute",
+      "repeat": 1,
+      "elapsed_s": 16.688,
+      "temperature_c": 79,
+      "clock_sm_mhz": 495,
+      "utilization_gpu_pct": 100,
+      "power_w": 65.93,
+      "throttle_reasons": "0x0000000000000004",
+      "is_throttled": true
+    },
+    {
+      "run_id": "380677e8",
+      "workload_type": "compute",
+      "repeat": 1,
+      "elapsed_s": 17.878,
+      "temperature_c": 79,
+      "clock_sm_mhz": 495,
+      "utilization_gpu_pct": 100,
+      "power_w": 65.1,
+      "throttle_reasons": "0x0000000000000004",
+      "is_throttled": true
+    },
+    {
+      "run_id": "380677e8",
+      "workload_type": "compute",
+      "repeat": 1,
+      "elapsed_s": 19.07,
+      "temperature_c": 80,
+      "clock_sm_mhz": 480,
+      "utilization_gpu_pct": 100,
+      "power_w": 65.0,
+      "throttle_reasons": "0x0000000000000004",
+      "is_throttled": true
+    },
+    {
+      "run_id": "380677e8",
+      "workload_type": "compute",
+      "repeat": 1,
+      "elapsed_s": 20.263,
+      "temperature_c": 80,
+      "clock_sm_mhz": 480,
+      "utilization_gpu_pct": 100,
+      "power_w": 65.35,
+      "throttle_reasons": "0x0000000000000004",
+      "is_throttled": true
+    },
+    {
+      "run_id": "380677e8",
+      "workload_type": "compute",
+      "repeat": 1,
+      "elapsed_s": 21.455,
+      "temperature_c": 80,
+      "clock_sm_mhz": 480,
+      "utilization_gpu_pct": 100,
+      "power_w": 65.1,
+      "throttle_reasons": "0x0000000000000004",
+      "is_throttled": true
+    },
+    {
+      "run_id": "380677e8",
+      "workload_type": "compute",
+      "repeat": 1,
+      "elapsed_s": 22.649,
+      "temperature_c": 80,
+      "clock_sm_mhz": 480,
+      "utilization_gpu_pct": 100,
+      "power_w": 64.47,
+      "throttle_reasons": "0x0000000000000004",
+      "is_throttled": true
+    },
+    {
+      "run_id": "380677e8",
+      "workload_type": "compute",
+      "repeat": 1,
+      "elapsed_s": 23.834,
+      "temperature_c": 81,
+      "clock_sm_mhz": 480,
+      "utilization_gpu_pct": 100,
+      "power_w": 64.67,
+      "throttle_reasons": "0x0000000000000004",
+      "is_throttled": true
+    },
+    {
+      "run_id": "380677e8",
+      "workload_type": "compute",
+      "repeat": 1,
+      "elapsed_s": 24.983,
+      "temperature_c": 81,
+      "clock_sm_mhz": 480,
+      "utilization_gpu_pct": 100,
+      "power_w": 64.9,
+      "throttle_reasons": "0x0000000000000004",
+      "is_throttled": true
+    },
+    {
+      "run_id": "380677e8",
+      "workload_type": "compute",
+      "repeat": 1,
+      "elapsed_s": 26.176,
+      "temperature_c": 81,
+      "clock_sm_mhz": 480,
+      "utilization_gpu_pct": 100,
+      "power_w": 64.86,
+      "throttle_reasons": "0x0000000000000004",
+      "is_throttled": true
+    },
+    {
+      "run_id": "380677e8",
+      "workload_type": "compute",
+      "repeat": 1,
+      "elapsed_s": 27.397,
+      "temperature_c": 81,
+      "clock_sm_mhz": 465,
+      "utilization_gpu_pct": 100,
+      "power_w": 65.15,
+      "throttle_reasons": "0x0000000000000004",
+      "is_throttled": true
+    },
+    {
+      "run_id": "380677e8",
+      "workload_type": "compute",
+      "repeat": 1,
+      "elapsed_s": 28.594,
+      "temperature_c": 81,
+      "clock_sm_mhz": 480,
+      "utilization_gpu_pct": 100,
+      "power_w": 64.08,
+      "throttle_reasons": "0x0000000000000004",
+      "is_throttled": true
+    },
+    {
+      "run_id": "380677e8",
+      "workload_type": "compute",
+      "repeat": 1,
+      "elapsed_s": 29.741,
+      "temperature_c": 81,
+      "clock_sm_mhz": 480,
+      "utilization_gpu_pct": 100,
+      "power_w": 64.86,
+      "throttle_reasons": "0x0000000000000004",
+      "is_throttled": true
+    },
+    {
+      "run_id": "380677e8",
+      "workload_type": "compute",
+      "repeat": 1,
+      "elapsed_s": 30.928,
+      "temperature_c": 81,
+      "clock_sm_mhz": 465,
+      "utilization_gpu_pct": 100,
+      "power_w": 64.81,
+      "throttle_reasons": "0x0000000000000004",
+      "is_throttled": true
+    },
+    {
+      "run_id": "380677e8",
+      "workload_type": "compute",
+      "repeat": 1,
+      "elapsed_s": 32.116,
+      "temperature_c": 81,
+      "clock_sm_mhz": 480,
+      "utilization_gpu_pct": 100,
+      "power_w": 64.81,
+      "throttle_reasons": "0x0000000000000004",
+      "is_throttled": true
+    },
+    {
+      "run_id": "380677e8",
+      "workload_type": "compute",
+      "repeat": 1,
+      "elapsed_s": 33.307,
+      "temperature_c": 81,
+      "clock_sm_mhz": 480,
+      "utilization_gpu_pct": 100,
+      "power_w": 64.76,
+      "throttle_reasons": "0x0000000000000004",
+      "is_throttled": true
+    },
+    {
+      "run_id": "380677e8",
+      "workload_type": "compute",
+      "repeat": 1,
+      "elapsed_s": 34.498,
+      "temperature_c": 81,
+      "clock_sm_mhz": 480,
+      "utilization_gpu_pct": 100,
+      "power_w": 64.61,
+      "throttle_reasons": "0x0000000000000004",
+      "is_throttled": true
+    },
+    {
+      "run_id": "380677e8",
+      "workload_type": "compute",
+      "repeat": 1,
+      "elapsed_s": 35.69,
+      "temperature_c": 80,
+      "clock_sm_mhz": 495,
+      "utilization_gpu_pct": 100,
+      "power_w": 64.81,
+      "throttle_reasons": "0x0000000000000004",
+      "is_throttled": true
+    },
+    {
+      "run_id": "380677e8",
+      "workload_type": "compute",
+      "repeat": 1,
+      "elapsed_s": 36.879,
+      "temperature_c": 80,
+      "clock_sm_mhz": 495,
+      "utilization_gpu_pct": 100,
+      "power_w": 64.76,
+      "throttle_reasons": "0x0000000000000004",
+      "is_throttled": true
+    },
+    {
+      "run_id": "380677e8",
+      "workload_type": "compute",
+      "repeat": 1,
+      "elapsed_s": 38.029,
+      "temperature_c": 80,
+      "clock_sm_mhz": 495,
+      "utilization_gpu_pct": 100,
+      "power_w": 64.86,
+      "throttle_reasons": "0x0000000000000004",
+      "is_throttled": true
+    },
+    {
+      "run_id": "380677e8",
+      "workload_type": "compute",
+      "repeat": 1,
+      "elapsed_s": 39.195,
+      "temperature_c": 79,
+      "clock_sm_mhz": 495,
+      "utilization_gpu_pct": 100,
+      "power_w": 65.35,
+      "throttle_reasons": "0x0000000000000004",
+      "is_throttled": true
+    }
+  ],
+  "timing": {
+    "load_s": 1.877,
+    "standardize_s": 1.198,
+    "filter_s": 0.524,
+    "clean_s": 1.257,
+    "analyze_s": 1.235,
+    "visualize_s": 260.535,
+    "export_s": 0.06,
+    "total_s": 266.69,
+    "scope": "Wall-clock time of run_pipeline() on this machine, including graph and animation generation and CSV export; excludes Flask request handling.",
+    "rows_loaded": 2980,
+    "rows_analyzed": 564
+  },
+  "environment": {
+    "python": "3.14.7",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "matplotlib": "3.11.2"
+  }
+}

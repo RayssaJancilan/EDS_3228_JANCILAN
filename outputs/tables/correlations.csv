@@ -1,0 +1,11 @@
+group,x,y,n,pearson,spearman,note
+compute,temperature_c,clock_sm_mhz,279,-0.9078282191163343,-0.8950016941011276,
+compute,temperature_c,power_w,279,-0.4304890309754306,-0.42674024367476954,
+compute,temperature_c,utilization_gpu_pct,279,,,"A variable is constant in this group, so correlation is undefined."
+compute,clock_sm_mhz,power_w,279,0.42071691205299766,0.43328798046071854,
+compute,clock_sm_mhz,utilization_gpu_pct,279,,,"A variable is constant in this group, so correlation is undefined."
+inference,temperature_c,clock_sm_mhz,285,-0.06545760833269139,-0.4670601267862989,
+inference,temperature_c,power_w,285,-0.06661187043718579,-0.16098783741252776,
+inference,temperature_c,utilization_gpu_pct,285,-0.09354050393719572,-0.04928100887020184,
+inference,clock_sm_mhz,power_w,285,-0.2557121598217634,0.06300220331695466,
+inference,clock_sm_mhz,utilization_gpu_pct,285,-0.29931398243781887,-0.4620697810895365,

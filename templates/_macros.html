@@ -1,0 +1,27 @@
+{% macro field(f, autocomplete=None, toggle=False) %}
+<div class="field{% if f.errors %} has-error{% endif %}">
+  {{ f.label }}
+  <div class="control">
+    {% if f.errors %}{{ f(autocomplete=autocomplete or "off", **{"aria-describedby": f.id ~ "-err", "aria-invalid": "true"}) }}
+    {% else %}{{ f(autocomplete=autocomplete or "off") }}{% endif %}
+    {% if toggle %}<button type="button" class="reveal" data-toggle="{{ f.id }}" aria-label="Show or hide password">Show</button>{% endif %}
+  </div>
+  <p class="field-error" id="{{ f.id }}-err" role="alert">{% for e in f.errors %}{{ e }} {% endfor %}</p>
+</div>
+{% endmacro %}
+
+{% macro stats_table(group, desc, variables) %}
+<div class="table-wrap">
+<table class="data">
+  <caption>{{ group_labels[group] }}: descriptive statistics (sample statistics, ddof = 1)</caption>
+  <thead><tr><th scope="col">Variable</th><th>n</th><th>Mean</th><th>Median</th><th>Std. dev.</th><th>Variance</th><th>Skewness</th><th>IQR</th><th>Range</th><th>IQR outliers</th></tr></thead>
+  <tbody>
+  {% for col, meta in variables.items() %}{% set s = desc[group][col] %}
+  <tr><th scope="row">{{ meta.label }} ({{ meta.unit }})</th><td>{{ s.count }}</td><td>{{ s.mean|fmt(2) }}</td><td>{{ s.median|fmt(2) }}</td>
+      <td>{{ s.std|fmt(2) }}</td><td>{{ s.variance|fmt(2) }}</td><td>{{ s.skewness|fmt(2) }}</td><td>{{ s.iqr|fmt(2) }}</td><td>{{ s.range|fmt(2) }}</td><td>{{ s.outliers_iqr }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="note">Variance is in squared units (for example °C²). Skewness is undefined (n/a) when a variable is constant.</p>
+{% endmacro %}

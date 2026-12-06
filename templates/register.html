@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Create account{% endblock %}
+{% block body_class %}auth-page mood-violet{% endblock %}
+{% block shell %}
+<div class="thermal-field" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+<main id="main" class="auth-wrap">
+  <section class="auth-card">
+    <svg class="trace" viewBox="0 0 320 70" role="img" aria-label="Clock trace dropping from a high plateau to a lower one">
+      <path d="M4 18 H150 L162 52 H316" pathLength="1"/>
+    </svg>
+    <h1>Create account</h1>
+    <p class="sub">Accounts are stored locally with hashed passwords.</p>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ field(form.email, autocomplete="email") }}
+      {{ field(form.password, autocomplete="new-password", toggle=True) }}
+      <p class="hint">At least 8 characters, with a letter and a number.</p>
+      {{ field(form.confirm_password, autocomplete="new-password", toggle=True) }}
+      {{ form.submit(class="button wide") }}
+    </form>
+    <p class="switch">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+  </section>
+</main>
+{% endblock %}

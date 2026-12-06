@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stats_table with context %}
+{% block title %}Research dashboard{% endblock %}
+{% block content %}
+{% if not r %}
+<section class="hero compact">
+  <h1>No results yet</h1>
+  <p class="lead">The analysis has not been run on this machine. Run it to generate the statistics, graphs and animations.</p>
+  <form method="post" action="{{ url_for('run_analysis') }}" class="actions">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="button" type="submit">Run analysis</button>
+  </form>
+</section>
+{% else %}
+<section class="dash-head">
+  <div>
+    <p class="topic-id">{{ r.topic.id }} · {{ r.topic.concept }}</p>
+    <h1>{{ r.topic.title }}</h1>
+  </div>
+  <form method="post" action="{{ url_for('run_analysis') }}" class="refresh">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="button" type="submit">Run analysis</button>
+    <span class="note">Last run {{ r.generated_at }}. Reruns the full pipeline (about {{ r.timing.total_s|fmt(0) }} s here).</span>
+  </form>
+</section>
+
+<section class="facts" aria-label="Dataset summary">
+  <div><span class="k">Dataset</span><a href="{{ r.source.url }}">{{ r.source.name }}</a> · {{ r.source.license }}</div>
+  <div><span class="k">Subset</span>GPU 0, load phase, elapsed ≥ {{ r.filter.min_elapsed_s|fmt(0) }} s, compute and inference runs</div>
+  <div><span class="k">Observations analysed</span>{{ r.n_observations }} from {{ r.n_runs }} runs ({% for g, n in r.groups.items() %}{{ g }} {{ n }}{% if not loop.last %}, {% endif %}{% endfor %})</div>
+  <div><span class="k">Loaded rows</span>{{ r.timing.rows_loaded }} → {{ r.cleaning.rows_out }} after filter and cleaning (<a href="{{ url_for('dataset') }}">cleaning detail</a>)</div>
+</section>
+
+<h2>Throttle evidence</h2>
+<div class="result">
+  <div class="table-wrap">
+  <table class="data">
+    <caption>Samples with each driver throttle flag active, by workload</caption>
+    <thead><tr><th scope="col">Flag</th>{% for g in r.groups %}<th>{{ g }} (n = {{ r.throttle[g].n }})</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for col, label in throttle_labels.items() %}
+      <tr><th scope="row">{{ label }}</th>{% for g in r.groups %}<td>{{ r.throttle[g].flags[col].active }} ({{ r.throttle[g].flags[col].percent|fmt(1) }}%)</td>{% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <aside class="reading"><h3>What this shows</h3><p>{{ r.interpretation.throttle }}</p></aside>
+</div>
+
+<h2>Descriptive statistics</h2>
+{% for g in r.groups %}
+<div class="result">
+  <div>{{ stats_table(g, r.descriptive, r.variables) }}</div>
+  <aside class="reading"><h3>What this shows</h3><p>{{ r.interpretation.descriptive[g] }}</p></aside>
+</div>
+{% endfor %}
+<div class="result">
+  <div class="note-block"><p>{{ r.interpretation.outliers }}</p></div>
+  <aside class="reading"><h3>Constant variables</h3><p>{{ r.interpretation.constant or "No variable is constant in either group." }}</p></aside>
+</div>
+
+<h2>Correlation</h2>
+{% for g in r.groups %}
+<div class="result">
+  <div class="table-wrap">
+  <table class="data">
+    <caption>{{ group_labels[g] }}: correlation coefficients (n = {{ r.groups[g] }})</caption>
+    <thead><tr><th scope="col">Pair</th><th>Pearson r</th><th>Spearman ρ</th><th>Note</th></tr></thead>
+    <tbody>
+    {% for p in r.correlations[g] %}
+      <tr><th scope="row">{{ r.variables[p.x].label }} vs {{ r.variables[p.y].label }}</th><td>{{ p.pearson|fmt(2) }}</td><td>{{ p.spearman|fmt(2) }}</td><td>{{ p.note or "" }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <aside class="reading"><h3>What this shows</h3><p>{{ r.interpretation.correlation[g] }}</p></aside>
+</div>
+{% endfor %}
+
+<h2>Run-level throughput</h2>
+<div class="result">
+  <div class="table-wrap">
+  <table class="data">
+    <caption>Per-run medians and measured throughput (one value per run)</caption>
+    <thead><tr><th scope="col">Workload</th><th>Repeat</th><th>n</th><th>Median temp (°C)</th><th>Max temp (°C)</th><th>Median SM clock (MHz)</th><th>Median power (W)</th><th>Throughput</th></tr></thead>
+    <tbody>
+    {% for run in r.runs %}
+      <tr><th scope="row">{{ run.workload }}</th><td>{{ run.repeat }}</td><td>{{ run.n }}</td><td>{{ run.median_temp_c|fmt(1) }}</td><td>{{ run.max_temp_c|fmt(0) }}</td><td>{{ run.median_clock_mhz|fmt(0) }}</td><td>{{ run.median_power_w|fmt(1) }}</td><td>{{ run.throughput|fmt(2) }} {{ run.throughput_unit }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <aside class="reading"><h3>What this shows</h3><p>{{ r.interpretation.throughput }}</p></aside>
+</div>
+
+<h2>Static graphs</h2>
+{% for f in r.figures %}
+<figure class="result figure">
+  <div>
+    <h3>{{ f.question }}</h3>
+    <img src="{{ url_for('serve_output', kind='static', filename=f.file) }}" alt="{{ f.type }}: {{ f.question }}" loading="lazy">
+  </div>
+  <figcaption class="reading"><h3>{{ f.type }}</h3><p>{{ f.reading }}</p></figcaption>
+</figure>
+{% endfor %}
+
+<h2>Data animations</h2>
+{% for a in r.animations %}
+<section class="result anim">
+  <div>
+    <h3>{{ a.title }}</h3>
+    <iframe src="{{ url_for('serve_output', kind='animations', filename=a.file) }}" title="{{ a.title }}" loading="lazy"></iframe>
+    <p class="note"><a href="{{ url_for('serve_output', kind='animations', filename=a.file) }}">Open the animation alone</a> · {{ a.frames }} frames. Use Play and Pause under the plot.</p>
+  </div>
+  <aside class="reading"><h3>How to read it</h3><p>{{ a.explanation }}</p></aside>
+</section>
+{% endfor %}
+
+<p class="note limits">Limits: one Kaggle T4 host on one date, three repeats per workload. Findings describe associations in this sample and do not establish causes or apply to other GPUs or cooling setups.</p>
+{% endif %}
+{% endblock %}

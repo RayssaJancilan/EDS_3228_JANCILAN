@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Signed out{% endblock %}
+{% block body_class %}auth-page mood-cooling{% endblock %}
+{% block shell %}
+<div class="thermal-field" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+<main id="main" class="auth-wrap">
+  <section class="auth-card centered">
+    <svg class="check" viewBox="0 0 64 64" role="img" aria-label="Signed out"><circle cx="32" cy="32" r="28" pathLength="1"/><path d="M19 33 L28 42 L46 22" pathLength="1"/></svg>
+    <h1>You are signed out</h1>
+    <p class="sub">Your session has ended. The dashboard needs a new sign-in.</p>
+    <a class="button wide" href="{{ url_for('login') }}">Sign in again</a>
+  </section>
+</main>
+{% endblock %}

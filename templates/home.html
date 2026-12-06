@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="topic-id">{{ topic.id }} · {{ topic.pillar }}</p>
+  <h1>Welcome to the GPU throttling analytics app</h1>
+  <p class="lead">{{ topic.title }}. This app checks temperature against clock speed, utilization, power draw, throughput and the driver's own throttle flags on Kaggle Tesla T4 telemetry.</p>
+  <div class="actions">
+    {% if current_user.is_authenticated %}
+      <a class="button" href="{{ url_for('dashboard') }}">Open dashboard</a>
+    {% else %}
+      <a class="button" href="{{ url_for('login') }}">Sign in</a>
+      <a class="button ghost" href="{{ url_for('register') }}">Create account</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="hero">
+  <div>
+    <h2>Getting started</h2>
+    <ol class="steps">
+      <li><a href="{{ url_for('register') }}">Create an account</a> with an email and a password.</li>
+      <li><a href="{{ url_for('login') }}">Sign in</a> to open the protected dashboard.</li>
+      <li>Press <em>Run analysis</em> to regenerate every statistic, graph and animation from the dataset.</li>
+      <li>Explore the results and the cleaned data, then sign out.</li>
+    </ol>
+  </div>
+</section>
+
+<h2>Dashboard Contents</h2>
+<div class="cards">
+  <article><h3>Statistics</h3><p>Mean, median, sample standard deviation, variance, skewness, IQR and outlier flags for temperature, clock, utilization and power.</p></article>
+  <article><h3>Graphs and animations</h3><p>Four static graphs and two playable animations built from the same cleaned data.</p></article>
+  <article><h3>Dataset view</h3><p>Row counts at every stage, cleaning rules, a cleaned-data preview and file downloads.</p></article>
+  <article><h3>Methodology</h3><p>Source, filter, definitions and limitations are on the <a href="{{ url_for('about') }}">About page</a>.</p></article>
+</div>
+{% endblock %}

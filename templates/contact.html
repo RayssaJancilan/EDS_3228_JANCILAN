@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Contact{% endblock %}
+{% block content %}
+<h1>Contact</h1>
+<section class="prose">
+  <p>This application is a final project for Computer Programming 1.</p>
+  <h2>Submitted by</h2>
+  <p>Rayssa Marianne T. Jancilan<br>Email: <a href="mailto:rayssamarianne.jancilan@tup.edu.ph">rayssamarianne.jancilan@tup.edu.ph</a></p>
+  <h2>Project</h2>
+  <p>{{ topic.id }}: {{ topic.title }}</p>
+  <p>Dataset questions: see the <a href="{{ source.url }}">Kaggle dataset page</a>. Application and method questions: see the <a href="{{ url_for('about') }}">About page</a>.</p>
+</section>
+{% endblock %}
